@@ -1,0 +1,374 @@
+:root {
+  --brown-dark: #5d4037;
+  --brown-medium: #795548;
+  --brown-light: #a1887f;
+  --brown-pale: #d7ccc8;
+  --brown-bg: #efebe9;
+  --white: #ffffff;
+  --green: #2e7d32;
+  --orange: #f57c00;
+  --red: #c62828;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+body {
+  background-color: var(--brown-bg);
+  color: var(--brown-dark);
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.app-header {
+  background: var(--brown-dark);
+  color: white;
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow);
+}
+
+.app-header h1 {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.app-header p {
+  opacity: 0.9;
+  font-size: 0.9rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.tab-btn {
+  background: var(--brown-pale);
+  border: none;
+  padding: 12px 26px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 40px;
+  cursor: pointer;
+  color: var(--brown-dark);
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--brown-medium);
+  color: white;
+  box-shadow: var(--shadow);
+}
+
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  border-left: 5px solid var(--brown-medium);
+  padding-left: 12px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 14px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--brown-pale);
+}
+
+.data-table th {
+  background: var(--brown-pale);
+  color: var(--brown-dark);
+  font-weight: 600;
+}
+
+.data-table tr:hover {
+  background: #f5f2ef;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 30px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-safe {
+  background: #e8f5e9;
+  color: var(--green);
+}
+
+.status-low {
+  background: #fff3e0;
+  color: var(--orange);
+}
+
+.status-empty {
+  background: #ffebee;
+  color: var(--red);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+  align-items: flex-end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 150px;
+}
+
+.filter-group.actions {
+  align-self: flex-end;
+  min-width: 240px;
+  justify-content: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-group label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--brown-medium);
+}
+
+select,
+input,
+button,
+textarea {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--brown-pale);
+  background: white;
+  font-size: 0.95rem;
+}
+
+button {
+  background: var(--brown-medium);
+  color: white;
+  cursor: pointer;
+  border: none;
+  transition: 0.2s;
+}
+
+.btn-sm {
+  font-size: 0.9rem;
+  padding: 8px 14px;
+}
+
+button:hover {
+  background: var(--brown-dark);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1b5e20;
+}
+
+.btn-secondary {
+  background: var(--brown-pale);
+  color: var(--brown-dark);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--brown-medium);
+  color: var(--brown-medium);
+}
+
+.btn-outline:hover {
+  background: var(--brown-pale);
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+}
+
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-container {
+  background: white;
+  width: 500px;
+  max-width: 90%;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.modal-footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.form-row {
+  margin-bottom: 12px;
+}
+
+.form-row.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-row label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.form-row input,
+.form-row select,
+.form-row textarea {
+  width: 100%;
+}
+
+.tooltip {
+  position: relative;
+  cursor: help;
+  display: inline-block;
+}
+
+.info-box {
+  background: #f5f2ef;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--brown-pale);
+  margin: 8px 0 16px;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.success-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #e8f5e9;
+  border-left: 4px solid var(--green);
+  color: var(--brown-dark);
+}
+
+.tooltip-text {
+  visibility: hidden;
+  background: var(--brown-dark);
+  color: white;
+  text-align: center;
+  border-radius: 8px;
+  padding: 6px 12px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.tooltip:hover .tooltip-text {
+  visibility: visible;
+}
+
+.tracking-result {
+  background: var(--brown-pale);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 20px;
+}
+
+.progress-list {
+  margin: 16px 0;
+  list-style: none;
+}
+
+.progress-list li {
+  background: white;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 12px;
+  border-left: 4px solid var(--brown-medium);
+}
+
+@media (max-width: 768px) {
+  .data-table {
+    font-size: 0.7rem;
+  }
+  .filter-bar {
+    flex-direction: column;
+  }
+}

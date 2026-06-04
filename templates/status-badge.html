@@ -1,0 +1,5 @@
+<span :class="['status-badge', 
+  statusType === 'safe' ? 'status-safe' : 
+  statusType === 'low' ? 'status-low' : 'status-empty']">
+  {{ icon }} {{ statusText }}
+</span>

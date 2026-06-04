@@ -1,0 +1,250 @@
+<div>
+  <div class="card">
+    <div class="card-title">Daftar Stok Bahan Ajar</div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>UT-Daerah</label>
+        <select v-model="filterUpbjj">
+          <option value="">Semua</option>
+          <option v-for="up in upbjjList" :value="up">{{ up }}</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Kategori</label>
+        <select v-model="filterKategori">
+          <option value="">Semua</option>
+          <option v-for="kat in availableKategori" :value="kat">
+            {{ kat }}
+          </option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>
+          <input type="checkbox" v-model="filterLowStock" /> Hampir Habis (Stok
+          &lt; Safety / =0)
+        </label>
+      </div>
+      <div class="filter-group">
+        <label>Urutkan</label>
+        <select v-model="sortBy">
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+        <select v-model="sortOrder" style="margin-top: 4px">
+          <option value="asc">Up</option>
+          <option value="desc">Down</option>
+        </select>
+      </div>
+      <div class="filter-group actions">
+        <button @click="resetFilters" class="btn-outline btn-sm">
+          Atur Ulang Filter
+        </button>
+        <button @click="openCreate" class="btn-primary">
+          + Tambah Bahan Ajar
+        </button>
+      </div>
+    </div>
+
+    <!-- Pesan jika data kosong -->
+    <div
+      v-if="filteredStok.length === 0"
+      style="text-align: center; padding: 40px; color: var(--brown-medium)"
+    >
+      Tidak ada data stok yang ditemukan.
+    </div>
+
+    <!-- Tabel stok -->
+    <table class="data-table" v-else>
+      <thead>
+        <tr>
+          <th>Kode / Judul</th>
+          <th>Kategori</th>
+          <th>UT-Daerah</th>
+          <th>Lokasi Rak</th>
+          <th>Harga</th>
+          <th>Stok</th>
+          <th>Safety</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="item in filteredStok" :key="item.kode">
+          <td><strong>{{ item.kode }}</strong><br />{{ item.judul }}</td>
+          <td>{{ item.kategori }}</td>
+          <td>{{ item.upbjj }}</td>
+          <td>{{ item.lokasiRak }}</td>
+          <td>{{ formatCurrency(item.harga) }}</td>
+          <td>{{ formatUnit(item.qty) }}</td>
+          <td>{{ formatUnit(item.safety) }}</td>
+          <td>
+            <div
+              class="tooltip"
+              @mouseenter="tooltipContent = item.catatanHTML"
+              @mouseleave="tooltipContent = ''"
+            >
+              <status-badge
+                :qty="item.qty"
+                :safety="item.safety"
+              ></status-badge>
+              <span
+                class="tooltip-text"
+                v-html="tooltipContent"
+                v-if="tooltipContent"
+              ></span>
+            </div>
+          </td>
+          <td>
+            <button class="btn-sm" @click="editItem(item)">Edit</button>
+            <button class="btn-sm btn-outline" @click="confirmDelete(item)">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <app-modal
+      v-if="showEditModal"
+      :visible="showEditModal"
+      title="Edit Bahan Ajar"
+      @close="showEditModal = false"
+      @confirm="saveEdit"
+    >
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Kode</label>
+          <input type="text" v-model="currentEdit.kode" disabled />
+        </div>
+        <div class="form-row">
+          <label>Judul</label>
+          <input
+            type="text"
+            v-model="currentEdit.judul"
+            placeholder="Masukkan judul bahan ajar"
+          />
+        </div>
+        <div class="form-row">
+          <label>Kategori</label>
+          <select v-model="currentEdit.kategori">
+            <option v-for="kat in kategoriList" :value="kat">{{ kat }}</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>UT-Daerah</label>
+          <select v-model="currentEdit.upbjj">
+            <option v-for="up in upbjjList" :value="up">{{ up }}</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Lokasi Rak</label>
+          <input
+            type="text"
+            v-model="currentEdit.lokasiRak"
+            placeholder="Contoh: R1-A3"
+          />
+        </div>
+        <div class="form-row">
+          <label>Harga</label>
+          <input type="number" v-model.number="currentEdit.harga" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Stok</label>
+          <input type="number" v-model.number="currentEdit.qty" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Safety</label>
+          <input type="number" v-model.number="currentEdit.safety" min="0" />
+        </div>
+        <div class="form-row full-width">
+          <label>Catatan</label>
+          <textarea
+            v-model="currentEdit.catatanHTML"
+            rows="3"
+            placeholder="Catatan khusus..."
+          ></textarea>
+        </div>
+      </div>
+    </app-modal>
+
+    <app-modal
+      :visible="showCreateModal"
+      title="Tambah Bahan Ajar"
+      @close="showCreateModal = false"
+      @confirm="saveCreate"
+    >
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Kode</label>
+          <input
+            type="text"
+            v-model="newItem.kode"
+            placeholder="Masukkan kode unik"
+          />
+        </div>
+        <div class="form-row">
+          <label>Judul</label>
+          <input
+            type="text"
+            v-model="newItem.judul"
+            placeholder="Masukkan judul bahan ajar"
+          />
+        </div>
+        <div class="form-row">
+          <label>Kategori</label>
+          <select v-model="newItem.kategori">
+            <option disabled value="">Pilih kategori</option>
+            <option v-for="kat in kategoriList" :value="kat">{{ kat }}</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>UT-Daerah</label>
+          <select v-model="newItem.upbjj">
+            <option disabled value="">Pilih UT-Daerah</option>
+            <option v-for="up in upbjjList" :value="up">{{ up }}</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Lokasi Rak</label>
+          <input
+            type="text"
+            v-model="newItem.lokasiRak"
+            placeholder="Contoh: R1-A3"
+          />
+        </div>
+        <div class="form-row">
+          <label>Harga</label>
+          <input type="number" v-model.number="newItem.harga" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Stok</label>
+          <input type="number" v-model.number="newItem.qty" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Safety</label>
+          <input type="number" v-model.number="newItem.safety" min="0" />
+        </div>
+        <div class="form-row full-width">
+          <label>Catatan</label>
+          <textarea
+            v-model="newItem.catatanHTML"
+            rows="3"
+            placeholder="Catatan khusus..."
+          ></textarea>
+        </div>
+      </div>
+    </app-modal>
+
+    <delete-modal
+      :visible="showDeleteModal"
+      title="Hapus Bahan Ajar"
+      :message="deleteTarget ? `Yakin ingin menghapus ${deleteTarget.judul} (${deleteTarget.kode})?` : ''"
+      @close="showDeleteModal = false"
+      @confirm="deleteItem"
+    >
+    </delete-modal>
+  </div>
+</div>

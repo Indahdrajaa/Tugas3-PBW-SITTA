@@ -1,0 +1,167 @@
+<div>
+  <div class="card">
+    <div class="card-title">Tracking Delivery Order</div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group" style="flex: 2">
+        <label>Cari berdasarkan No DO / NIM</label>
+        <input
+          type="text"
+          v-model="searchQuery"
+          @keydown="handleKeydown"
+          placeholder="Ketik lalu tekan Enter..."
+        />
+      </div>
+      <div class="filter-group">
+        <button @click="searchDO">Cari</button>
+      </div>
+      <div class="filter-group">
+        <button @click="showAddForm = !showAddForm">+ Tambah DO Baru</button>
+      </div>
+    </div>
+
+    <!-- Form Tambah DO (muncul saat tombol diklik) -->
+    <div
+      v-if="showAddForm"
+      style="
+        margin-top: 20px;
+        padding: 15px;
+        background: #f9f5f0;
+        border-radius: 16px;
+      "
+    >
+      <h4>Tambah Delivery Order Baru</h4>
+      <div class="form-row">
+        <label>NIM</label><input v-model="newDO.nim" />
+      </div>
+      <div class="form-row">
+        <label>Nama</label><input v-model="newDO.nama" />
+      </div>
+      <div class="form-row">
+        <label>Ekspedisi</label
+        ><select v-model="newDO.ekspedisi">
+          <option value="REG">JNE Regular</option>
+          <option value="EXP">JNE Express</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Paket Bahan Ajar</label
+        ><select v-model="newDO.paketKode">
+          <option value="">Pilih Paket</option>
+          <option v-for="p in paketList" :value="p.kode">
+            {{ p.kode }} - {{ p.nama }}
+          </option>
+        </select>
+      </div>
+      <div
+        v-if="selectedPaketDetail"
+        style="
+          background: #efebe9;
+          padding: 10px;
+          border-radius: 12px;
+          margin: 10px 0;
+        "
+      >
+        <strong>Detail Paket:</strong> Isi: {{ selectedPaketDetail.isi.join(', ') }}<br />
+        <strong>Harga:</strong> {{ formatRupiah(selectedPaketDetail.harga) }}
+      </div>
+      <div class="form-row">
+        <label>Tanggal Kirim</label
+        ><input type="date" v-model="newDO.tanggalKirim" />
+      </div>
+      <div class="form-row">
+        <strong>Total Harga: {{ formatRupiah(totalHarga) }}</strong>
+      </div>
+      <button @click="addDeliveryOrder">Simpan DO</button>
+    </div>
+
+    <!-- Daftar Semua DO (jika tidak sedang mencari) -->
+    <div v-if="!searchQuery">
+      <h3 style="margin: 20px 0 10px 0">Semua Delivery Order</h3>
+      <div
+        v-if="trackingData.length === 0"
+        style="
+          text-align: center;
+          padding: 20px;
+          background: #f5f2ef;
+          border-radius: 16px;
+        "
+      >
+        Belum ada delivery order. Klik "Tambah DO Baru" untuk membuat.
+      </div>
+      <div v-else>
+        <div
+          v-for="doItem in trackingData"
+          :key="doItem.noDO"
+          style="
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <strong style="font-size: 1.1rem">{{ doItem.noDO }}</strong>
+            <button class="btn-sm btn-outline" @click="viewDetail(doItem)">
+              Lihat Detail
+            </button>
+          </div>
+          <p>
+            <strong>NIM:</strong> {{ doItem.nim }} | <strong>Nama:</strong> {{
+            doItem.nama }}
+          </p>
+          <p>
+            <strong>Ekspedisi:</strong> {{ doItem.ekspedisi }} |
+            <strong>Tgl Kirim:</strong> {{ formatDate(doItem.tanggalKirim) }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hasil Pencarian (jika ada) -->
+    <div v-if="searchResult" class="tracking-result">
+      <h3>Hasil Pencarian: {{ searchResult.noDO }}</h3>
+      <p>
+        <strong>NIM:</strong> {{ searchResult.nim }} | <strong>Nama:</strong> {{
+        searchResult.nama }}
+      </p>
+      <p>
+        <strong>Ekspedisi:</strong> {{ searchResult.ekspedisi }} |
+        <strong>Tgl Kirim:</strong> {{ formatDate(searchResult.tanggalKirim) }}
+      </p>
+      <p>
+        <strong>Paket:</strong> {{ searchResult.paket }} |
+        <strong>Total:</strong> {{ formatRupiah(searchResult.total) }}
+      </p>
+      <h4>Riwayat Perjalanan</h4>
+      <ul class="progress-list">
+        <li v-for="(p, idx) in searchResult.perjalanan" :key="idx">
+          <strong>{{ p.waktu }}</strong> - {{ p.keterangan }}
+        </li>
+      </ul>
+      <div style="margin-top: 16px">
+        <input
+          type="text"
+          v-model="newProgress.keterangan"
+          placeholder="Keterangan progress..."
+          style="width: 70%"
+        />
+        <button @click="addProgress">Tambah Progress</button>
+      </div>
+    </div>
+    <div
+      v-else-if="searchQuery && !searchResult"
+      style="margin-top: 20px; color: red"
+    >
+      Data tidak ditemukan.
+    </div>
+  </div>
+</div>

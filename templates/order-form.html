@@ -1,0 +1,86 @@
+<div>
+  <div class="card">
+    <div class="card-title">Form Pemesanan Bahan Ajar</div>
+
+    <div class="form-row">
+      <label>NIM</label>
+      <input v-model="order.nim" placeholder="Masukkan NIM" />
+    </div>
+
+    <div class="form-row">
+      <label>Nama</label>
+      <input v-model="order.nama" placeholder="Masukkan nama pemesan" />
+    </div>
+
+    <div class="form-row">
+      <label>UT-Daerah</label>
+      <select v-model="order.upbjj">
+        <option value="">Pilih UT-Daerah</option>
+        <option v-for="up in upbjjList" :value="up">{{ up }}</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Paket Bahan Ajar</label>
+      <select v-model="order.paketKode">
+        <option value="">Pilih paket</option>
+        <option v-for="paket in paketList" :value="paket.kode">
+          {{ paket.kode }} - {{ paket.nama }}
+        </option>
+      </select>
+    </div>
+
+    <div v-if="selectedPaketDetail" class="info-box">
+      <strong>Detail Paket:</strong>
+      <div>Isi: {{ selectedPaketDetail.isi.join(', ') }}</div>
+      <div>Harga satuan: {{ formatRupiah(selectedPaketDetail.harga) }}</div>
+    </div>
+
+    <div class="form-row">
+      <label>Metode Pengiriman</label>
+      <select v-model="order.ekspedisi">
+        <option
+          v-for="pengiriman in pengirimanList"
+          :key="pengiriman.kode"
+          :value="pengiriman.kode"
+        >
+          {{ pengiriman.nama }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Tanggal Kirim</label>
+      <input type="date" v-model="order.tanggalKirim" />
+    </div>
+
+    <div class="form-row">
+      <label>Jumlah Paket</label>
+      <input type="number" v-model.number="order.jumlah" min="1" step="1" />
+    </div>
+
+    <div class="form-row">
+      <label>Alamat Pengiriman</label>
+      <textarea
+        v-model="order.alamat"
+        placeholder="Masukkan alamat pengiriman"
+      ></textarea>
+    </div>
+
+    <div class="form-row">
+      <strong>Total Harga:</strong>
+      <span>{{ formatRupiah(totalHarga) }}</span>
+    </div>
+
+    <div class="form-actions">
+      <button @click="submitOrder" :disabled="!isValid">Buat Pesanan</button>
+      <button class="btn-outline" @click="resetForm" type="button">
+        Reset
+      </button>
+    </div>
+
+    <div v-if="confirmationMessage" class="success-box">
+      {{ confirmationMessage }}
+    </div>
+  </div>
+</div>
